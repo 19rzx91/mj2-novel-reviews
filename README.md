@@ -1,5 +1,7 @@
 # MJ2 · 小说负评数据看板（Streamlit）
 
+**在线版：** https://19rzx91-mj2-novel-reviews-app-ubcbql.streamlit.app
+
 2751 条真实公开的小说负面评价，来自豆瓣读书、哔哩哔哩评论区、Reddit，覆盖 29 部/系列作品。
 所有评论保留平台、书名、原文、来源链接与日期，不含用户名等身份信息。
 

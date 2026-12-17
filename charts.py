@@ -2,13 +2,28 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
+
+# 打包一份中文字体子集（Noto Sans SC，OFL）：Streamlit Cloud 是 Linux 环境，没有微软雅黑/黑体，
+# 不注册的话 matplotlib 里的中文会变成方框。加载失败时回退到系统字体。
+_FONT_DIR = Path(__file__).resolve().parent / "assets" / "fonts"
+_FONT_FAMILY = "DejaVu Sans"
+for _font_file in sorted(_FONT_DIR.glob("*.otf")) + sorted(_FONT_DIR.glob("*.ttf")):
+    try:
+        font_manager.fontManager.addfont(str(_font_file))
+        _FONT_FAMILY = font_manager.FontProperties(fname=str(_font_file)).get_name()
+        break
+    except Exception:
+        continue
 
 BG = "#f7f3ea"
 CARD = "#efe8da"
@@ -37,7 +52,8 @@ HEAT_CMAP = LinearSegmentedColormap.from_list("paper_red", ["#f7f3ea", "#e3c3b4"
 BLUE_CMAP = LinearSegmentedColormap.from_list("paper_blue", ["#f7f3ea", "#c9d2dc", "#7d8ea6", "#33415c"])
 
 plt.rcParams.update({
-    "font.sans-serif": ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "DejaVu Sans"],
+    "font.family": "sans-serif",
+    "font.sans-serif": [_FONT_FAMILY, "Noto Sans CJK SC", "Microsoft YaHei", "SimHei", "DejaVu Sans"],
     "axes.unicode_minus": False,
     "figure.facecolor": BG,
     "axes.facecolor": BG,

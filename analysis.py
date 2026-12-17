@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import re
@@ -18,10 +19,12 @@ def _default_data() -> Path:
     env = os.environ.get("REVIEWS_FILE")
     if env:
         return Path(env)
-    for cand in (BASE / "reviews_classified.jsonl", BASE.parent / "reviews_classified.jsonl"):
-        if cand.exists():
-            return cand
-    return BASE / "reviews_classified.jsonl"
+    for name in ("reviews_classified.jsonl.gz", "reviews_classified.jsonl"):
+        for folder in (BASE, BASE.parent):
+            cand = folder / name
+            if cand.exists():
+                return cand
+    return BASE / "reviews_classified.jsonl.gz"
 
 
 DEFAULT_DATA = _default_data()
@@ -58,7 +61,8 @@ def _clean_categories(value: str) -> list[str]:
 def load_df(path: str | Path | None = None) -> pd.DataFrame:
     path = Path(path or DEFAULT_DATA)
     rows = []
-    with path.open("r", encoding="utf-8") as fh:
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if line:

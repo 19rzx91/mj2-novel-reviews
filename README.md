@@ -47,7 +47,8 @@ python -m streamlit run app.py
 app.py                  页面与样式（6 个页面函数、侧栏、CSS）
 analysis.py             数据加载、KPI、月度/平台/作品矩阵、共现、分词、log-odds、原话抽样
 models.py               两个随机森林 + KMeans
-charts.py               matplotlib 统一配色与图表函数
+charts.py               matplotlib 统一配色、中文字体注册与图表函数
+assets/fonts/           打包的 Noto Sans SC 子集（OFL，约 720 KB），保证云端图表中文正常显示
 reviews_classified.jsonl.gz  2751 条已分类数据（gzip 575 KB，展示页直接读取）
 reviews_classified.csv      由数据在页面「⑥ 方法与数据」即时生成下载（17 列，与原始 CSV 一致）
 requirements.txt        依赖版本

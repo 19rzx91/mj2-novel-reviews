@@ -673,7 +673,8 @@ def page_method():
             )
         st.markdown(
             '<div class="note">字段：review_id、platform、book_series、book_title、rating、review_text、'
-            'review_date、likes、categories、primary_category、category_count、source_url 等。</div>',
+            'review_date、likes、categories、primary_category、category_count、source_url 等。<br>'
+            '图表中文字体：内置 Noto Sans SC 子集（assets/fonts，OFL 1.1），保证云端中文正常显示。</div>',
             unsafe_allow_html=True,
         )
     with c2:

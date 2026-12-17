@@ -42,12 +42,34 @@ APP_DIR = Path(__file__).resolve().parent
 
 
 def _data_file(name: str) -> Path:
-    local = APP_DIR / name
-    return local if local.exists() else APP_DIR.parent / name
+    candidates = [APP_DIR / name, APP_DIR.parent / name, APP_DIR / (name + ".gz"), APP_DIR.parent / (name + ".gz")]
+    for c in candidates:
+        if c.exists():
+            return c
+    return APP_DIR / name
 
 
 DATA_CSV = _data_file("reviews_classified.csv")
 DATA_JSONL = _data_file("reviews_classified.jsonl")
+
+CSV_COLUMNS = [
+    "review_id", "platform", "book_series", "book_title", "rating", "review_text", "review_date", "likes",
+    "categories", "primary_category", "category_count", "negative_basis", "source_title", "source_url",
+    "source_item_id", "api_url", "collected_at",
+]
+
+
+def data_csv_bytes(df: pd.DataFrame) -> bytes:
+    """与 reviews_classified.csv 相同 17 列，UTF-8 BOM；数据由已加载的 df 生成。"""
+    out = df[CSV_COLUMNS].copy()
+    out["review_date"] = pd.to_datetime(out["review_date"]).dt.strftime("%Y-%m-%d")
+    out["rating"] = pd.to_numeric(out["rating"], errors="coerce").map(
+        lambda v: "" if pd.isna(v) else (str(int(v)) if float(v).is_integer() else str(v))
+    )
+    out["categories"] = out["categories"].map(
+        lambda v: "|".join(v) if isinstance(v, (list, tuple)) else ("" if pd.isna(v) else str(v))
+    )
+    return out.to_csv(index=False).encode("utf-8-sig")
 
 st.set_page_config(
     page_title="小说负评 · 2751 条读者不满",
@@ -638,9 +660,13 @@ def page_method():
     c1, c2 = st.columns(2, gap="large")
     with c1:
         if DATA_CSV.exists():
+            csv_bytes = DATA_CSV.read_bytes()
+        else:
+            csv_bytes = data_csv_bytes(get_df())
+        if csv_bytes:
             st.download_button(
                 "下载 reviews_classified.csv（2751 条，17 列）",
-                data=DATA_CSV.read_bytes(),
+                data=csv_bytes,
                 file_name="reviews_classified.csv",
                 mime="text/csv",
                 width="stretch",
